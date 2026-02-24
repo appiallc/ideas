@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WishPool – Gift Experiences, Not Things 🎉</title>
+<meta name="description" content="Celebrate birthdays meaningfully. Friends and family contribute toward experiences, dreams, and memories instead of repeated gifts.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --peach: #FFB38A;
+    --rose: #FF7BAC;
+    --lilac: #C9ABFF;
+    --mint: #A8EDCA;
+    --butter: #FFE882;
+    --cream: #FFF8F0;
+    --deep: #1A0A2E;
+    --text: #3D2057;
+    --soft: #7A5FA0;
+    --card-bg: rgba(255,255,255,0.85);
+    --r: 1.2rem;
+    --shadow: 0 8px 40px rgba(80,40,120,0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── CONFETTI CANVAS ── */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,248,240,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,171,255,0.2);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .logo span { color: var(--rose); }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--soft);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .btn-nav {
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    color: white !important;
+    padding: 0.55rem 1.3rem;
+    border-radius: 50px;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+    box-shadow: 0 4px 15px rgba(255,123,172,0.35);
+  }
+
+  .btn-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,123,172,0.5) !important;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 1.5rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255,179,138,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 80% 20%, rgba(201,171,255,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 50% 90%, rgba(168,237,202,0.2) 0%, transparent 60%),
+      var(--cream);
+    z-index: 0;
+  }
+
+  .floating-emojis {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .float-item {
+    position: absolute;
+    font-size: 2rem;
+    animation: floatUp 8s ease-in-out infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0) rotate(-5deg); opacity: 0.6; }
+    50% { transform: translateY(-20px) rotate(5deg); opacity: 0.9; }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,123,172,0.12);
+    border: 1px solid rgba(255,123,172,0.3);
+    color: var(--rose);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--deep);
+    margin-bottom: 1.2rem;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--lilac) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--soft);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    font-weight: 400;
+    animation: fadeDown 0.7s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeDown 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--lilac) 100%);
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(255,123,172,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(255,123,172,0.55);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    background: white;
+    color: var(--text);
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 2px solid rgba(201,171,255,0.5);
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-3px);
+    border-color: var(--lilac);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    margin-top: 3.5rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--deep);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--soft);
+    font-weight: 500;
+  }
+
+  /* ── HOW IT WORKS ── */
+  section { padding: 5rem 1.5rem; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(168,237,202,0.25);
+    border: 1px solid rgba(168,237,202,0.5);
+    color: #2E8B57;
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-label.purple {
+    background: rgba(201,171,255,0.2);
+    border-color: rgba(201,171,255,0.4);
+    color: #7B4FC9;
+  }
+
+  .section-label.peach {
+    background: rgba(255,179,138,0.2);
+    border-color: rgba(255,179,138,0.4);
+    color: #C0602A;
+  }
+
+  .section-label.rose {
+    background: rgba(255,123,172,0.15);
+    border-color: rgba(255,123,172,0.35);
+    color: #C0415E;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-sub {
+    color: var(--soft);
+    font-size: 1.05rem;
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 3rem;
+  }
+
+  .hiw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .hiw-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: transform 0.3s;
+    border: 1px solid rgba(201,171,255,0.15);
+  }
+
+  .hiw-card:hover { transform: translateY(-6px); }
+
+  .step-num {
+    position: absolute;
+    top: -14px;
+    left: 1.75rem;
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    letter-spacing: 0.05em;
+  }
+
+  .step-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .hiw-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--deep);
+    margin-bottom: 0.5rem;
+  }
+
+  .hiw-card p {
+    color: var(--soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* ── GOAL CARDS ── */
+  .goals-section { background: white; }
+
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .goal-card {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 1.75rem;
+    border: 1px solid rgba(201,171,255,0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .goal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--card-accent);
+  }
+
+  .goal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 50px rgba(80,40,120,0.12);
+  }
+
+  .goal-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .goal-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .goal-desc {
+    font-size: 0.82rem;
+    color: var(--soft);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .raised { font-weight: 600; color: var(--text); }
+  .goal-amt { color: var(--soft); }
+
+  .progress-bar {
+    height: 8px;
+    background: rgba(201,171,255,0.2);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: var(--card-accent);
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .btn-contribute {
+    width: 100%;
+    padding: 0.7rem;
+    background: transparent;
+    border: 2px solid rgba(201,171,255,0.4);
+    border-radius: 50px;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-contribute:hover {
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    border-color: transparent;
+    color: white;
+    transform: scale(1.02);
+  }
+
+  .funded-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(168,237,202,0.4);
+    color: #1A6B3C;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+  }
+
+  /* ── COMPARISON ── */
+  .compare-section {
+    background: linear-gradient(135deg, rgba(201,171,255,0.1) 0%, rgba(255,179,138,0.1) 100%);
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .compare-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .compare-card.bad { border-top: 4px solid #FFB3B3; }
+  .compare-card.good { border-top: 4px solid var(--mint); }
+
+  .compare-header {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .compare-list { list-style: none; }
+
+  .compare-list li {
+    padding: 0.55rem 0;
+    font-size: 0.9rem;
+    color: var(--soft);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .compare-list li:last-child { border-bottom: none; }
+
+  .compare-list .icon-x { color: #FF6B6B; font-size: 1rem; }
+  .compare-list .icon-check { color: #2E8B57; font-size: 1rem; }
+
+  /* ── TRUST ── */
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .trust-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    border: 1px solid rgba(201,171,255,0.2);
+    transition: transform 0.2s;
+  }
+
+  .trust-card:hover { transform: translateY(-4px); }
+
+  .trust-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .trust-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--deep);
+    margin-bottom: 0.4rem;
+  }
+
+  .trust-card p {
+    font-size: 0.82rem;
+    color: var(--soft);
+    line-height: 1.5;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-section { background: white; }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .testi-card {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 1.75rem;
+    position: relative;
+    border: 1px solid rgba(201,171,255,0.15);
+    transition: transform 0.2s;
+  }
+
+  .testi-card:hover { transform: translateY(-4px); }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--lilac);
+    opacity: 0.5;
+    position: absolute;
+    top: 0.5rem;
+    left: 1.5rem;
+  }
+
+  .testi-text {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.7;
+    margin-top: 1.5rem;
+    margin-bottom: 1.25rem;
+    font-style: italic;
+  }
+
+  .testi-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .testi-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .testi-name {
+    font-weight: 600;
+    color: var(--deep);
+    font-size: 0.9rem;
+  }
+
+  .testi-role {
+    font-size: 0.78rem;
+    color: var(--soft);
+  }
+
+  .testi-stars {
+    margin-left: auto;
+    color: var(--butter);
+    font-size: 0.85rem;
+  }
+
+  /* ── FINAL CTA ── */
+  .final-cta {
+    background: linear-gradient(135deg, var(--deep) 0%, #2D1B69 100%);
+    text-align: center;
+    padding: 6rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(255,123,172,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 50%, rgba(201,171,255,0.15) 0%, transparent 60%);
+  }
+
+  .final-cta-content { position: relative; max-width: 640px; margin: 0 auto; }
+
+  .final-cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .final-cta h2 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--peach), var(--rose));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .final-cta p {
+    color: rgba(255,255,255,0.7);
+    font-size: 1.05rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .final-cta .btn-primary {
+    background: linear-gradient(135deg, var(--peach), var(--rose));
+    font-size: 1.1rem;
+    padding: 1rem 2.5rem;
+  }
+
+  .share-strip {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .share-btn:hover { transform: scale(1.05); }
+
+  .share-wa { background: #25D366; color: white; }
+  .share-ig { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: white; }
+  .share-fb { background: #1877F2; color: white; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.82rem;
+  }
+
+  footer a { color: var(--lilac); text-decoration: none; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,10,46,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+  }
+
+  .modal-overlay.active .modal { transform: translateY(0); }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: var(--soft);
+    line-height: 1;
+  }
+
+  .modal h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .modal-sub { font-size: 0.85rem; color: var(--soft); margin-bottom: 1.5rem; }
+
+  .amount-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .amount-btn {
+    padding: 0.6rem;
+    border: 2px solid rgba(201,171,255,0.3);
+    border-radius: 12px;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+
+  .amount-btn.selected, .amount-btn:hover {
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    border-color: transparent;
+    color: white;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid rgba(201,171,255,0.3);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .modal-input:focus { border-color: var(--lilac); }
+
+  .modal-input::placeholder { color: #B0A0C0; }
+
+  .modal .btn-primary {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .modal-secure {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--soft);
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-section {
+    background: linear-gradient(135deg, rgba(255,232,130,0.2), rgba(255,179,138,0.2));
+    text-align: center;
+  }
+
+  .countdown-box {
+    display: inline-flex;
+    gap: 1.5rem;
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem 2.5rem;
+    box-shadow: var(--shadow);
+    margin: 1.5rem auto 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .count-unit { text-align: center; }
+
+  .count-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--deep);
+    display: block;
+    line-height: 1;
+  }
+
+  .count-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--soft);
+  }
+
+  .count-sep {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--lilac);
+    line-height: 1;
+    padding-top: 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── CENTER UTIL ── */
+  .text-center { text-align: center; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0.8rem 1rem; }
+    .nav-links { display: none; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 6rem; }
+    .countdown-box { gap: 1rem; padding: 1.25rem 1.5rem; }
+    .count-sep { display: none; }
+    .modal { padding: 2rem 1.25rem; }
+    section { padding: 4rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">🎂 Wish<span>Pool</span></a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#goals">Goals</a></li>
+    <li><a href="#why">Why WishPool</a></li>
+    <li><a href="#" class="btn-nav" onclick="openModal('Travel Fund', 25000)">🎁 Contribute Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="floating-emojis">
+    <div class="float-item" style="top:12%;left:8%;animation-delay:0s">🎈</div>
+    <div class="float-item" style="top:20%;left:88%;animation-delay:1s">🎉</div>
+    <div class="float-item" style="top:70%;left:5%;animation-delay:2s">🎁</div>
+    <div class="float-item" style="top:65%;left:90%;animation-delay:0.5s">✨</div>
+    <div class="float-item" style="top:40%;left:92%;animation-delay:1.5s">🌟</div>
+    <div class="float-item" style="top:80%;left:15%;animation-delay:2.5s">🥳</div>
+    <div class="float-item" style="top:30%;left:3%;animation-delay:3s">🎊</div>
+    <div class="float-item" style="top:85%;left:80%;animation-delay:1.2s">🎂</div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-pill">✨ A New Way to Celebrate</div>
+    <h1>Give a <em>Meaningful</em> Birthday Gift 🎉</h1>
+    <p>Contribute towards experiences, dreams, and memories — instead of repeated gifts that gather dust.</p>
+    <div class="hero-ctas">
+      <a href="#goals" class="btn-primary" onclick="openModal('Travel Fund', 25000); return false;">🎁 Contribute Now</a>
+      <a href="#how-it-works" class="btn-secondary">📖 How It Works</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">₹48L+</span>
+        <span class="stat-label">Gifts Funded</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">2,400+</span>
+        <span class="stat-label">Happy Birthdays</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">Would Gift Again</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="countdown-section" id="countdown">
+  <div class="text-center reveal">
+    <div class="section-label">🎂 Arjun's Birthday</div>
+    <div class="section-title" style="font-size:1.6rem">Countdown to the big day</div>
+    <div class="countdown-box">
+      <div class="count-unit"><span class="count-num" id="days">12</span><span class="count-label">Days</span></div>
+      <div class="count-sep">:</div>
+      <div class="count-unit"><span class="count-num" id="hours">08</span><span class="count-label">Hours</span></div>
+      <div class="count-sep">:</div>
+      <div class="count-unit"><span class="count-num" id="mins">34</span><span class="count-label">Mins</span></div>
+      <div class="count-sep">:</div>
+      <div class="count-unit"><span class="count-num" id="secs">51</span><span class="count-label">Secs</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="text-center reveal">
+    <div class="section-label">🔍 The Process</div>
+    <h2 class="section-title">How WishPool Works</h2>
+    <p class="section-sub" style="margin:0 auto 3rem">Three simple steps to make a birthday truly unforgettable.</p>
+  </div>
+  <div class="hiw-grid">
+    <div class="hiw-card reveal">
+      <span class="step-num">STEP 01</span>
+      <span class="step-icon">🎯</span>
+      <h3>Choose a Goal</h3>
+      <p>The birthday person picks meaningful experiences — travel, gadgets, courses, charity, or any dream they've been holding onto.</p>
+    </div>
+    <div class="hiw-card reveal" style="transition-delay:0.1s">
+      <span class="step-num">STEP 02</span>
+      <span class="step-icon">💳</span>
+      <h3>Contribute Any Amount</h3>
+      <p>Friends and family pitch in — big or small. Every contribution counts. Secure payments via Razorpay or Stripe. Add a heartfelt message too.</p>
+    </div>
+    <div class="hiw-card reveal" style="transition-delay:0.2s">
+      <span class="step-num">STEP 03</span>
+      <span class="step-icon">🌟</span>
+      <h3>Make Their Day Special</h3>
+      <p>All contributions pool toward the goal. The birthday person gets real experiences, not another item for the shelf. Everyone wins.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GOAL CARDS -->
+<section id="goals" class="goals-section">
+  <div class="text-center reveal">
+    <div class="section-label purple">🎯 Active Campaigns</div>
+    <h2 class="section-title">Arjun's Birthday Wishlist</h2>
+    <p class="section-sub" style="margin:0 auto 2.5rem">Help make these dreams come true. Every contribution brings the goal closer.</p>
+  </div>
+  <div class="goals-grid">
+    <div class="goal-card reveal" style="--card-accent: linear-gradient(90deg, #FF7BAC, #C9ABFF)">
+      <span class="funded-badge">🔥 Popular</span>
+      <span class="goal-emoji">✈️</span>
+      <h3>Travel Fund – Goa Trip</h3>
+      <p class="goal-desc">Help Arjun take his dream trip to Goa with friends after 3 years of planning.</p>
+      <div class="progress-meta">
+        <span class="raised">₹15,200 raised</span>
+        <span class="goal-amt">of ₹25,000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" data-width="61%" style="background: linear-gradient(90deg, #FF7BAC, #C9ABFF)"></div></div>
+      <button class="btn-contribute" onclick="openModal('Travel Fund – Goa Trip', 25000)">🎁 Contribute</button>
+    </div>
+    <div class="goal-card reveal" style="--card-accent: linear-gradient(90deg, #A8EDCA, #6EC6B0); transition-delay:0.1s">
+      <span class="goal-emoji">🎓</span>
+      <h3>Online Course – UI/UX Design</h3>
+      <p class="goal-desc">Arjun's been wanting to upskill in design. Help him land his next career step.</p>
+      <div class="progress-meta">
+        <span class="raised">₹4,500 raised</span>
+        <span class="goal-amt">of ₹15,000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" data-width="30%" style="background: linear-gradient(90deg, #A8EDCA, #6EC6B0)"></div></div>
+      <button class="btn-contribute" onclick="openModal('Online Course – UI/UX Design', 15000)">🎁 Contribute</button>
+    </div>
+    <div class="goal-card reveal" style="--card-accent: linear-gradient(90deg, #FFE882, #FFB38A); transition-delay:0.2s">
+      <span class="funded-badge" style="background:rgba(255,232,130,0.4);color:#7A5F00">🎸 Almost!</span>
+      <span class="goal-emoji">🎸</span>
+      <h3>Fender Acoustic Guitar</h3>
+      <p class="goal-desc">A passion since childhood. He's been borrowing friends' guitars for too long!</p>
+      <div class="progress-meta">
+        <span class="raised">₹9,000 raised</span>
+        <span class="goal-amt">of ₹12,000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" data-width="75%" style="background: linear-gradient(90deg, #FFE882, #FFB38A)"></div></div>
+      <button class="btn-contribute" onclick="openModal('Fender Acoustic Guitar', 12000)">🎁 Contribute</button>
+    </div>
+    <div class="goal-card reveal" style="--card-accent: linear-gradient(90deg, #FFB3B3, #FF7BAC); transition-delay:0.3s">
+      <span class="goal-emoji">❤️</span>
+      <h3>Donate to Charity</h3>
+      <p class="goal-desc">Give in Arjun's name to an animal shelter he loves. A gift that keeps giving.</p>
+      <div class="progress-meta">
+        <span class="raised">₹4,000 raised</span>
+        <span class="goal-amt">of ₹10,000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" data-width="40%" style="background: linear-gradient(90deg, #FFB3B3, #FF7BAC)"></div></div>
+      <button class="btn-contribute" onclick="openModal('Donate to Charity', 10000)">🎁 Contribute</button>
+    </div>
+  </div>
+</section>
+
+<!-- WHY SECTION -->
+<section id="why" class="compare-section">
+  <div class="text-center reveal">
+    <div class="section-label peach">⚖️ The Comparison</div>
+    <h2 class="section-title">Why WishPool Wins</h2>
+    <p class="section-sub" style="margin:0 auto 2.5rem">Traditional gifts often disappoint. Experiences last forever.</p>
+  </div>
+  <div class="compare-grid">
+    <div class="compare-card bad reveal">
+      <div class="compare-header">❌ Traditional Gifts</div>
+      <ul class="compare-list">
+        <li><span class="icon-x">✗</span> Duplicate items (5 wallets, anyone?)</li>
+        <li><span class="icon-x">✗</span> Unused presents gathering dust</li>
+        <li><span class="icon-x">✗</span> Short-lived excitement</li>
+        <li><span class="icon-x">✗</span> Awkward re-gifting situations</li>
+        <li><span class="icon-x">✗</span> No transparency on value</li>
+        <li><span class="icon-x">✗</span> Environmental waste</li>
+      </ul>
+    </div>
+    <div class="compare-card good reveal" style="transition-delay:0.1s">
+      <div class="compare-header">✅ WishPool Gifting</div>
+      <ul class="compare-list">
+        <li><span class="icon-check">✓</span> Truly meaningful & chosen by them</li>
+        <li><span class="icon-check">✓</span> Practical, used with joy</li>
+        <li><span class="icon-check">✓</span> Experiences & memories that last</li>
+        <li><span class="icon-check">✓</span> Transparent progress tracking</li>
+        <li><span class="icon-check">✓</span> Any budget, any amount</li>
+        <li><span class="icon-check">✓</span> Heartfelt messages included</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section>
+  <div class="text-center reveal">
+    <div class="section-label">🔒 Trust & Safety</div>
+    <h2 class="section-title">Your Contribution is Safe</h2>
+    <p class="section-sub" style="margin:0 auto 2.5rem">Built with security and transparency at every step.</p>
+  </div>
+  <div class="trust-grid">
+    <div class="trust-card reveal">
+      <span class="trust-icon">🔐</span>
+      <h4>Secure Payments</h4>
+      <p>256-bit SSL encryption. Powered by Razorpay & Stripe. Bank-grade security.</p>
+    </div>
+    <div class="trust-card reveal" style="transition-delay:0.1s">
+      <span class="trust-icon">⚡</span>
+      <h4>Instant Confirmation</h4>
+      <p>Get a receipt the moment you contribute. No delays, no uncertainty.</p>
+    </div>
+    <div class="trust-card reveal" style="transition-delay:0.2s">
+      <span class="trust-icon">📊</span>
+      <h4>Full Transparency</h4>
+      <p>See exactly how much has been raised and what the birthday person will use it for.</p>
+    </div>
+    <div class="trust-card reveal" style="transition-delay:0.3s">
+      <span class="trust-icon">💌</span>
+      <h4>Birthday Wishes</h4>
+      <p>Leave a personal message with your contribution. The birthday person sees them all.</p>
+    </div>
+    <div class="trust-card reveal" style="transition-delay:0.4s">
+      <span class="trust-icon">🙏</span>
+      <h4>Thank-You Notes</h4>
+      <p>The birthday person sends personalized thank-you messages to every contributor.</p>
+    </div>
+    <div class="trust-card reveal" style="transition-delay:0.5s">
+      <span class="trust-icon">🔄</span>
+      <h4>Easy Refunds</h4>
+      <p>If the campaign doesn't reach its goal, every contributor gets a full refund. Zero risk.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="text-center reveal">
+    <div class="section-label rose">💬 Happy Stories</div>
+    <h2 class="section-title">Real Birthdays, Real Joy</h2>
+    <p class="section-sub" style="margin:0 auto 2.5rem">Thousands of birthdays celebrated the meaningful way.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">Instead of getting 5 wallets and 3 perfumes like every year, I finally got my dream guitar. I literally cried when I saw how close it got to the goal in just 2 days!</p>
+      <div class="testi-footer">
+        <div class="testi-avatar">R</div>
+        <div>
+          <div class="testi-name">Rohan M.</div>
+          <div class="testi-role">Birthday boy, turned 27</div>
+        </div>
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.1s">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">This was genuinely the best birthday gift idea I've ever come across. Contributing ₹500 and knowing it goes toward something she actually wants? Perfect. No more guessing games.</p>
+      <div class="testi-footer">
+        <div class="testi-avatar" style="background: linear-gradient(135deg, var(--mint), var(--lilac))">P</div>
+        <div>
+          <div class="testi-name">Priya K.</div>
+          <div class="testi-role">Contributor & friend</div>
+        </div>
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.2s">
+      <div class="quote-mark">"</div>
+      <p class="testi-text">We set up a WishPool for our mum's 60th birthday. 14 siblings and cousins contributed. She went on her first international trip. We all cried at the airport. 10/10.</p>
+      <div class="testi-footer">
+        <div class="testi-avatar" style="background: linear-gradient(135deg, var(--peach), var(--rose))">A</div>
+        <div>
+          <div class="testi-name">Anika S.</div>
+          <div class="testi-role">Organized family campaign</div>
+        </div>
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="final-cta-content">
+    <h2>Celebrate Differently.<br><em>Gift Experiences, Not Things.</em></h2>
+    <p>One contribution can be the reason someone takes their dream trip, learns a new skill, or achieves something they've wanted for years.</p>
+    <button class="btn-primary" onclick="openModal('Travel Fund – Goa Trip', 25000)">🎉 Start Contributing Now</button>
+    <div class="share-strip">
+      <button class="share-btn share-wa" onclick="shareWA()">📲 Share on WhatsApp</button>
+      <button class="share-btn share-ig" onclick="shareIG()">📸 Share on Instagram</button>
+      <button class="share-btn share-fb" onclick="shareFB()">👤 Share on Facebook</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 WishPool · <a href="#">Privacy Policy</a> · <a href="#">Terms</a> · <a href="#">Contact</a> · Made with 💜 in India</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🎁 Contribute to <span id="modalTitle"></span></h3>
+    <p class="modal-sub">Your gift will be pooled with others toward this goal.</p>
+
+    <div class="amount-grid">
+      <button class="amount-btn" onclick="selectAmount(this, 200)">₹200</button>
+      <button class="amount-btn" onclick="selectAmount(this, 500)">₹500</button>
+      <button class="amount-btn" onclick="selectAmount(this, 1000)">₹1,000</button>
+      <button class="amount-btn" onclick="selectAmount(this, 2000)">₹2,000</button>
+      <button class="amount-btn" onclick="selectAmount(this, 5000)">₹5,000</button>
+      <button class="amount-btn" onclick="selectAmount(this, 0)">Custom</button>
+    </div>
+
+    <input type="number" class="modal-input" id="customAmt" placeholder="Or enter custom amount (₹)" oninput="onCustomInput()" />
+    <input type="text" class="modal-input" placeholder="Your name" />
+    <input type="text" class="modal-input" placeholder="Leave a birthday wish 🎂 (optional)" />
+
+    <button class="btn-primary" onclick="submitContribution()">💳 Proceed to Payment</button>
+    <p class="modal-secure">🔒 Secured by Razorpay · SSL Encrypted · Instant Confirmation</p>
+  </div>
+</div>
+
+<script>
+// ── COUNTDOWN ──
+(function() {
+  const birthday = new Date();
+  birthday.setDate(birthday.getDate() + 12);
+  birthday.setHours(birthday.getHours() + 8, birthday.getMinutes() + 34, birthday.getSeconds() + 51);
+
+  function update() {
+    const diff = birthday - new Date();
+    if (diff <= 0) return;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('days').textContent = String(d).padStart(2,'0');
+    document.getElementById('hours').textContent = String(h).padStart(2,'0');
+    document.getElementById('mins').textContent = String(m).padStart(2,'0');
+    document.getElementById('secs').textContent = String(s).padStart(2,'0');
+  }
+  update();
+  setInterval(update, 1000);
+})();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+reveals.forEach(el => io.observe(el));
+
+// ── PROGRESS BAR ANIMATION ──
+const fills = document.querySelectorAll('.progress-fill');
+const progressIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const w = e.target.getAttribute('data-width');
+      setTimeout(() => { e.target.style.width = w; }, 200);
+      progressIO.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+fills.forEach(el => progressIO.observe(el));
+
+// ── MODAL ──
+let selectedAmount = 0;
+
+function openModal(title, goal) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function selectAmount(btn, amt) {
+  document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedAmount = amt;
+  if (amt > 0) document.getElementById('customAmt').value = '';
+}
+
+function onCustomInput() {
+  document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+  selectedAmount = parseInt(document.getElementById('customAmt').value) || 0;
+}
+
+function submitContribution() {
+  const amt = selectedAmount || parseInt(document.getElementById('customAmt').value) || 0;
+  if (!amt) { alert('Please select or enter an amount.'); return; }
+  closeModal();
+  launchConfetti();
+  setTimeout(() => {
+    alert('🎉 Thank you! Your contribution of ₹' + amt + ' is being processed. You\'ll receive a confirmation shortly.');
+  }, 500);
+}
+
+// ── CONFETTI ──
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.opacity = '1';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#FF7BAC','#C9ABFF','#FFB38A','#A8EDCA','#FFE882','#FF6B6B','#6EC6B0'];
+
+  for (let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vx: Math.random() * 4 - 2,
+      vy: Math.random() * 4 + 2,
+      vr: Math.random() * 0.1 - 0.05
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 160) requestAnimationFrame(draw);
+    else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.opacity = '0';
+    }
+  }
+  draw();
+}
+
+// ── SHARE ──
+const shareUrl = encodeURIComponent(window.location.href);
+const shareText = encodeURIComponent("Help make Arjun's birthday special! 🎂 Contribute to his WishPool instead of buying a gift he won't use. Every ₹ counts 🎉");
+
+function shareWA() { window.open('https://wa.me/?text=' + shareText + '%20' + shareUrl); }
+function shareIG() { navigator.clipboard && navigator.clipboard.writeText(decodeURIComponent(shareText + ' ' + shareUrl)).then(() => alert('Link copied! Paste it in your Instagram story or bio.')); }
+function shareFB() { window.open('https://www.facebook.com/sharer/sharer.php?u=' + shareUrl + '&quote=' + shareText); }
+
+// ── KEYBOARD ESC ──
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
